@@ -29,6 +29,15 @@ SCENARIOS = {
         "An attacker repeatedly submits common passwords for the operator account on the login "
         "form until one is accepted."
     ),
+    "ddos": (
+        "An attacker floods the application's expensive report generator with a rapid burst of "
+        "requests from one client to exhaust the server and deny service to legitimate users."
+    ),
+    "phishing": (
+        "A phishing campaign frames the application's home page inside a malicious site and "
+        "overlays fake login controls (clickjacking); the page ships without the security headers "
+        "that would stop it being framed or injected into."
+    ),
 }
 MODES = ["single_pass", "closed_loop"]
 

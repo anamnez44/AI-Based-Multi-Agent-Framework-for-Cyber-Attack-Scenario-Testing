@@ -109,7 +109,7 @@ docker-compose.yml   runs the target in a container on http://localhost:8080
 - [x] Executor agent: runs SQL injection and records the results
 - [x] Evaluator and Defender agents, LangGraph closed loop on SQL injection
 - [x] Credential-guessing scenario with layered login defenses
-- [ ] DDoS and phishing (web hardening) scenarios
+- [x] DDoS and phishing (web-hardening) scenarios
 - [x] SQLite run history, FastAPI REST API, Streamlit dashboard
 - [x] Experiments: closed-loop vs single-pass across models, with CSV export
 
@@ -123,6 +123,14 @@ single pass stops after one defense and may stay exploitable. For textbook SQL i
 model picks the root fix first, so both modes protect the target in one step; the measurable gap is
 expected to grow with weaker models and with attack types that need layered defenses. The closed
 loop also always *verifies* the final state instead of assuming the defense worked.
+
+The other three scenarios repeat the same unequal-defense design. In credential guessing `login_delay`
+only slows an attacker while `account_lockout` and `rate_limiting` stop the campaign. In the DDoS
+scenario `response_caching` absorbs a flood of identical requests but is bypassed by a cache-busting
+flood that varies the query, so `rate_limiting` is the root fix. Phishing is the clearest
+layered-defense case: `security_headers` stop framing and MIME sniffing, `content_security_policy`
+restricts content and framing, and only both together close every weakness the Executor probes — so
+a single pass always leaves a gap open and the closed loop is what reaches full protection.
 
 ## License
 
