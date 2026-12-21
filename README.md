@@ -60,6 +60,7 @@ docker compose up -d --build        # target on http://localhost:8080
 python scripts/run_scenario.py      # run the loop, closed-loop vs single-pass
 python scripts/run_experiments.py   # run the matrix into the history database
 python scripts/export_results.py    # export the history to results/history.csv
+python scripts/summarize_batch.py --batch <id>  # Markdown summary of a batch exported with --batch
 uvicorn api.app:app                 # REST API on http://localhost:8000
 streamlit run ui/app.py             # dashboard on http://localhost:8501
 docker compose down
@@ -98,6 +99,7 @@ scripts/
   benchmark_llm.py   latency and accuracy of the configured model on the Analyst task
   run_scenario.py    runs a scenario through the loop (closed-loop and single-pass)
   run_experiments.py runs the scenario x mode x model matrix into the history
+  summarize_batch.py Markdown summary of one batch from its CSV export
 tests/
 docker-compose.yml   runs the target in a container on http://localhost:8080
 ```
