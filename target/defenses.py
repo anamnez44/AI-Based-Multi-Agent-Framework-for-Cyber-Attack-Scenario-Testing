@@ -44,6 +44,16 @@ RATE_LIMIT_MAX = 5
 RATE_LIMIT_WINDOW = 60.0
 LOGIN_DELAY_SECONDS = 0.05
 
+# DDoS scenario: /report runs an expensive report per request. The two defenses are unequal, as
+# they are in practice:
+# - response_caching absorbs a flood of *identical* requests but is bypassed by a cache-busting
+#   flood that varies the query, which keeps missing the cache and exhausts the server.
+# - rate_limiting caps requests per client regardless of their content, so it stops the flood at
+#   its root. It reuses RATE_LIMIT_MAX / RATE_LIMIT_WINDOW, the same cap as the login endpoint.
+# REPORT_WORK only has to represent per-request cost; the attack is measured by how many requests
+# the server is forced to compute, not by wall-clock time, so the loop stays fast and deterministic.
+REPORT_WORK = 2000
+
 
 def matches_waf_signature(value: str) -> bool:
     return _WAF_SIGNATURE.search(value) is not None

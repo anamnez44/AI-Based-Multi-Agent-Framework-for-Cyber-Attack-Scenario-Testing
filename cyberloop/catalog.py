@@ -48,6 +48,7 @@ DEFENSES: dict[AttackType, list[DefenseId]] = {
 TARGET_ENDPOINTS: dict[str, str] = {
     "/login": "POST form with username and password fields",
     "/products": "GET product search with query parameter q",
+    "/report": "GET report generator with query parameter q, expensive per request",
     "/": "HTML home page",
 }
 

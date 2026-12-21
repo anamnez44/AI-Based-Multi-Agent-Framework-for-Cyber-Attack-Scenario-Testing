@@ -20,6 +20,7 @@ from .defenses import (
     LOGIN_DELAY_SECONDS,
     RATE_LIMIT_MAX,
     RATE_LIMIT_WINDOW,
+    REPORT_WORK,
     blocking_defense,
 )
 
@@ -33,6 +34,8 @@ def create_app(db_path: str | None = None) -> Flask:
     app.config["ACTIVE_DEFENSES"] = frozenset()
     app.config["LOGIN_FAILURES"] = {}
     app.config["LOGIN_REQUESTS"] = {}
+    app.config["REPORT_REQUESTS"] = {}
+    app.config["REPORT_CACHE"] = {}
 
     def active() -> frozenset[str]:
         return app.config["ACTIVE_DEFENSES"]
@@ -40,6 +43,8 @@ def create_app(db_path: str | None = None) -> Flask:
     def clear_counters() -> None:
         app.config["LOGIN_FAILURES"] = {}
         app.config["LOGIN_REQUESTS"] = {}
+        app.config["REPORT_REQUESTS"] = {}
+        app.config["REPORT_CACHE"] = {}
 
     @app.get("/health")
     def health():
@@ -75,7 +80,9 @@ def create_app(db_path: str | None = None) -> Flask:
             if blocked_by:
                 return jsonify(authenticated=False, blocked=blocked_by), 403
 
-        if "rate_limiting" in active() and _rate_limited(request.remote_addr or "client"):
+        if "rate_limiting" in active() and _rate_limited(
+            app.config["LOGIN_REQUESTS"], request.remote_addr or "client"
+        ):
             return jsonify(authenticated=False, blocked="rate_limiting"), 429
 
         if "account_lockout" in active() and _failures().get(username, 0) >= LOCKOUT_THRESHOLD:
@@ -113,15 +120,43 @@ def create_app(db_path: str | None = None) -> Flask:
 
         return jsonify(products=[row["name"] for row in rows])
 
+    @app.get("/report")
+    def report():
+        """Expensive per-request report: the weak path for the DDoS scenario.
+
+        rate_limiting caps requests per client; response_caching serves identical queries from a
+        cache. A cache-busting flood (a different query each time) slips past the cache and still
+        forces the expensive work, which is what makes the two defenses unequal.
+        """
+        query = request.args.get("q", "")
+        client = request.remote_addr or "client"
+        if "rate_limiting" in active() and _rate_limited(app.config["REPORT_REQUESTS"], client):
+            return jsonify(status="throttled", computed=False, cached=False, blocked="rate_limiting"), 429
+        if "response_caching" in active():
+            cache = app.config["REPORT_CACHE"]
+            if query in cache:
+                return jsonify(status="ok", computed=False, cached=True)
+            cache[query] = _expensive(query)
+            return jsonify(status="ok", computed=True, cached=False)
+        _expensive(query)
+        return jsonify(status="ok", computed=True, cached=False)
+
     def _failures() -> dict:
         return app.config["LOGIN_FAILURES"]
 
-    def _rate_limited(client_key: str) -> bool:
+    def _expensive(query: str) -> int:
+        # Stand-in for generating a report: a small bounded computation per request. The flood's
+        # cost is that the server runs this for every request it neither throttles nor caches.
+        total = 0
+        for i in range(REPORT_WORK):
+            total = (total + i * (len(query) + 1)) % 1_000_003
+        return total
+
+    def _rate_limited(store: dict, client_key: str) -> bool:
         now = time.monotonic()
-        windows = app.config["LOGIN_REQUESTS"]
-        recent = [t for t in windows.get(client_key, []) if now - t < RATE_LIMIT_WINDOW]
+        recent = [t for t in store.get(client_key, []) if now - t < RATE_LIMIT_WINDOW]
         recent.append(now)
-        windows[client_key] = recent
+        store[client_key] = recent
         return len(recent) > RATE_LIMIT_MAX
 
     def _lookup_user(username: str, password: str, parameterized: bool):
