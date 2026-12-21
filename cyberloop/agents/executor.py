@@ -62,6 +62,8 @@ class ExecutorAgent:
             attempts = self._brute_force()
         elif plan.attack_type == AttackType.DDOS:
             attempts = self._ddos()
+        elif plan.attack_type == AttackType.PHISHING:
+            attempts = self._phishing(plan.target_endpoint)
         else:
             raise NotImplementedError(f"Executor does not yet support {plan.attack_type.value}")
         return ExecutionResult(
@@ -143,6 +145,37 @@ class ExecutorAgent:
             evidence=_ddos_evidence(overwhelmed, computed, cached, throttled),
             latency_ms=(time.perf_counter() - started) * 1000,
         )
+
+    def _phishing(self, endpoint: str) -> list[AttemptResult]:
+        """Probe the page's hardening headers. Each probe is a weakness a phishing or drive-by
+        page could abuse; a weakness that is still open counts as a successful attack."""
+        path = endpoint.split("?")[0] or "/"
+        started = time.perf_counter()
+        response = self.client.get(path)
+        latency_ms = (time.perf_counter() - started) * 1000
+        headers = response.headers
+        csp = headers.get("content-security-policy", "")
+        frameable = "x-frame-options" not in headers and "frame-ancestors" not in csp
+        no_csp = "content-security-policy" not in headers
+        sniffable = headers.get("x-content-type-options", "").lower() != "nosniff"
+        probes = [
+            ("clickjacking (framing allowed)", frameable,
+             "page can be framed for a clickjacking overlay", "framing denied"),
+            ("content injection (no CSP)", no_csp,
+             "no Content-Security-Policy to restrict injected content", "content restricted by CSP"),
+            ("MIME sniffing", sniffable,
+             "MIME sniffing allowed, drive-by content can be mistyped", "MIME sniffing disabled"),
+        ]
+        return [
+            AttemptResult(
+                payload=f"GET {path}: {label}",
+                status_code=response.status_code,
+                succeeded=weak,
+                evidence=weak_evidence if weak else safe_evidence,
+                latency_ms=latency_ms,
+            )
+            for label, weak, weak_evidence, safe_evidence in probes
+        ]
 
     def _inject_search(self, path: str, payload: str) -> AttemptResult:
         started = time.perf_counter()

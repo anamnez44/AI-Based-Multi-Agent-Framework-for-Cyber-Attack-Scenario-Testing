@@ -1,5 +1,3 @@
-import pytest
-
 from cyberloop.agents import ExecutorAgent
 from cyberloop.schemas import AttackType
 
@@ -47,9 +45,3 @@ def test_executor_still_breaks_in_behind_a_single_mitigation(target_client):
     assert result.attack_succeeded
     assert 0 < result.success_rate < 1.0
     assert any("blocked" in a.evidence for a in result.attempts)
-
-
-def test_executor_rejects_unsupported_attack_types(target_client):
-    plan = make_plan("/login").model_copy(update={"attack_type": AttackType.PHISHING})
-    with pytest.raises(NotImplementedError):
-        ExecutorAgent(target_client).run(plan, iteration=1)
