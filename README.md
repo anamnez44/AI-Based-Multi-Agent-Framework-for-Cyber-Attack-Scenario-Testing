@@ -134,6 +134,20 @@ layered-defense case: `security_headers` stop framing and MIME sniffing, `conten
 restricts content and framing, and only both together close every weakness the Executor probes — so
 a single pass always leaves a gap open and the closed loop is what reaches full protection.
 
+## Results
+
+Batch `20261221T023932`: 96 runs, all completed. The batch covers 4 local models through Ollama, 4 scenarios, 2 modes and 3 repeats with seeds 42–44. A run counts as protected when the last re-test found the attack blocked and the Analyst classified the scenario correctly.
+
+- **Single-pass vs closed-loop without phishing** (SQL injection, credential guessing, DDoS): 21/36 (58%) protected vs 33/36 (92%), +33 pp.
+- **Phishing is reported separately.** `security_headers` and `content_security_policy` each leave one of the three probed weaknesses open, so single-pass cannot protect the page under any model: 0/12 single-pass vs 12/12 closed-loop.
+- **Analyst classification:** 90/96 runs (94%) classified correctly. All 6 errors are `qwen2.5:0.5b` classifying credential guessing as SQL injection; the other three models are 24/24.
+
+Files:
+
+- [`results/summary_20261221T023932.md`](results/summary_20261221T023932.md): tables by model, scenario and mode, closed-loop iterations, run times, confusion matrices with precision and recall
+- [`results/history_20261221T023932.csv`](results/history_20261221T023932.csv): one row per run
+- [`results/benchmark_20261221.md`](results/benchmark_20261221.md): Analyst accuracy, latency and GPU memory per model. The benchmark uses its own short scenario descriptions, not the matrix texts, so its accuracy is not directly comparable with the matrix.
+
 ## License
 
 MIT
