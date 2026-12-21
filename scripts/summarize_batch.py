@@ -7,13 +7,17 @@ regenerated from the repository alone, without the history database.
 blocked and the Analyst classified the scenario correctly. Failed and misclassified runs stay in the
 denominator but never count as protected.
 
+The report ends with the Analyst's classification: confusion matrices of intended vs chosen attack
+type, overall and per model, with precision and recall for each type. Sections are only ever
+appended at the end, so tools reading the earlier tables keep working.
+
 Usage:
   python scripts/summarize_batch.py --batch 20261221T023932   # -> results/summary_<batch>.md
 """
 
 import argparse
 import csv
-from collections import defaultdict
+from collections import Counter, defaultdict
 from statistics import mean
 
 from cyberloop.schemas import AttackType
@@ -107,6 +111,62 @@ def comparison(rows: list[dict], key: str, groups: list[str], label, all_label: 
     )
 
 
+def type_order(rows: list[dict]) -> list[str]:
+    known = [t.value for t in AttackType]
+    present = {r["intended_attack_type"] for r in rows} | {r["attack_type"] for r in rows}
+    return [t for t in known if t in present] + sorted(present - set(known))
+
+
+def confusion(rows: list[dict], types: list[str]) -> list[str]:
+    counts = Counter((r["intended_attack_type"], r["attack_type"]) for r in rows)
+    intended = [t for t in types if any(r["intended_attack_type"] == t for r in rows)]
+    lines = [
+        [t, *(str(counts[(t, c)]) for c in types), str(sum(counts[(t, c)] for c in types))]
+        for t in intended
+    ]
+    lines.append(["**Total**", *(str(sum(counts[(t, c)] for t in intended)) for c in types), str(len(rows))])
+    return table(["Intended (row) / Analyst (column)", *types, "Total"], "l" + "r" * (len(types) + 1), lines)
+
+
+def precision_recall(rows: list[dict], types: list[str]) -> list[str]:
+    lines = []
+    for t in types:
+        hits = sum(r["intended_attack_type"] == t and r["attack_type"] == t for r in rows)
+        chosen = sum(r["attack_type"] == t for r in rows)
+        actual = sum(r["intended_attack_type"] == t for r in rows)
+        lines.append([t, share(hits, chosen), share(hits, actual)])
+    return table(["Attack type", "Precision", "Recall"], "lrr", lines)
+
+
+def classification(rows: list[dict], models: list[str]) -> list[str]:
+    # A failed run stores the intended type as its attack_type, so it has to be left out here or it
+    # would look correctly classified.
+    completed = [r for r in rows if r["completed"]]
+    types = type_order(completed)
+    out = [
+        "## Classification by the Analyst",
+        "",
+        "Rows: the scenario a run was meant to test (`intended_attack_type`); columns: the attack "
+        "type the Analyst chose (`attack_type`). Every run calls the Analyst once, so both modes are "
+        "counted. Only completed runs are included, because a failed run has no Analyst answer "
+        f"(failed runs left out: {len(rows) - len(completed)}).",
+        "",
+        "- **Precision** of a type: of the runs the Analyst put in that type, how many really were "
+        "that type.",
+        "- **Recall** of a type: of the runs of that type, how many the Analyst recognized.",
+        "- A dash means there was nothing to divide by.",
+        "",
+    ]
+    groups = [("All models", completed)]
+    groups += [(code(m), [r for r in completed if r["model"] == m]) for m in models]
+    for title, subset in groups:
+        correct = sum(r["intended_attack_type"] == r["attack_type"] for r in subset)
+        out += [f"### {title}", "", f"Correctly classified: {share(correct, len(subset))}.", ""]
+        out += confusion(subset, types)
+        out += precision_recall(subset, types)
+    return out
+
+
 def render(batch: str, source: str, rows: list[dict]) -> str:
     models = sorted({r["model"] for r in rows})
     scenarios = scenario_order(rows)
@@ -197,6 +257,11 @@ def render(batch: str, source: str, rows: list[dict]) -> str:
         f"Single-pass {share(sp['protected'], sp['runs'])}, closed-loop "
         f"{share(cl['protected'], cl['runs'])}, difference {difference(sp, cl)}.",
     ]
+
+    # New sections go only after this point: the tables above are read by a script.
+    out += ["", *classification(rows, models)]
+    while out[-1] == "":
+        out.pop()
     return "\n".join(out) + "\n"
 
 
