@@ -22,6 +22,17 @@ from .defenses import (
     RATE_LIMIT_WINDOW,
     REPORT_WORK,
     blocking_defense,
+    hardening_headers,
+)
+
+# The home page an attacker tries to frame or inject into for the phishing scenario. Whether it is
+# safe depends entirely on the hardening headers, which the active defenses add (see after_request).
+HOME_PAGE = (
+    "<!doctype html><html><head><title>Cyberloop Shop</title></head>"
+    "<body><h1>Welcome to the shop</h1>"
+    "<form action='/login' method='post'>"
+    "<input name='username'><input name='password' type='password'>"
+    "<button type='submit'>Sign in</button></form></body></html>"
 )
 
 
@@ -45,6 +56,16 @@ def create_app(db_path: str | None = None) -> Flask:
         app.config["LOGIN_REQUESTS"] = {}
         app.config["REPORT_REQUESTS"] = {}
         app.config["REPORT_CACHE"] = {}
+
+    @app.get("/")
+    def home():
+        return HOME_PAGE
+
+    @app.after_request
+    def add_hardening_headers(response):
+        for name, value in hardening_headers(active()).items():
+            response.headers[name] = value
+        return response
 
     @app.get("/health")
     def health():

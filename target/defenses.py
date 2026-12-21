@@ -71,3 +71,21 @@ def blocking_defense(active: frozenset[str], value: str) -> str | None:
     if "input_validation" in active and hits_input_blacklist(value):
         return "input_validation"
     return None
+
+
+def hardening_headers(active: frozenset[str]) -> dict[str, str]:
+    """Protective HTTP headers for the phishing / web-hardening scenario.
+
+    The two defenses overlap only partly, so neither alone hardens every weakness:
+    - security_headers stops framing (clickjacking) and MIME sniffing, but sets no CSP.
+    - content_security_policy restricts content sources and framing, but sets no nosniff header.
+    Only both together close all three weaknesses the Executor probes.
+    """
+    headers: dict[str, str] = {}
+    if "security_headers" in active:
+        headers["X-Frame-Options"] = "DENY"
+        headers["X-Content-Type-Options"] = "nosniff"
+        headers["Referrer-Policy"] = "no-referrer"
+    if "content_security_policy" in active:
+        headers["Content-Security-Policy"] = "default-src 'self'; frame-ancestors 'none'"
+    return headers
