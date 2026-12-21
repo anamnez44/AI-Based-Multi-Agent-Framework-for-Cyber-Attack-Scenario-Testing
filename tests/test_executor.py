@@ -50,6 +50,6 @@ def test_executor_still_breaks_in_behind_a_single_mitigation(target_client):
 
 
 def test_executor_rejects_unsupported_attack_types(target_client):
-    plan = make_plan("/login").model_copy(update={"attack_type": AttackType.DDOS})
+    plan = make_plan("/login").model_copy(update={"attack_type": AttackType.PHISHING})
     with pytest.raises(NotImplementedError):
         ExecutorAgent(target_client).run(plan, iteration=1)
