@@ -32,12 +32,12 @@ Baseline for the experiments: **single-pass** mode applies one defense without r
 - Agents exchange only the Pydantic models from `cyberloop/schemas.py`. Every LLM answer is validated against them and, if invalid, retried with the error as feedback.
 - Facts are measured by code, judgements come from the LLM: whether an attack succeeded never depends on the model's opinion.
 - The Defender chooses only from predefined defenses (`cyberloop/catalog.py`) and never writes arbitrary fixes.
-- Reproducibility: temperature 0, a fixed seed and a pinned model version in `.env`.
+- Reproducibility: by default temperature 0, a fixed seed and a pinned model version in `.env`. Repeats in the experiment matrix run at temperature 0.4, each with a different recorded seed.
 - The LLM provider is a setting: a local model through Ollama by default, OpenAI or Anthropic as alternatives.
 
 ## Tech stack
 
-Python 3.11+, LangGraph, LangChain integrations for Ollama / OpenAI / Anthropic, Pydantic, Docker. FastAPI, Streamlit and SQLite are planned for the API, the dashboard and the test history.
+Python 3.11+, LangGraph, LangChain integrations for Ollama / OpenAI / Anthropic, Pydantic, Docker, FastAPI (REST API), Streamlit (dashboard), SQLite (run history).
 
 ## Getting started (Windows, PowerShell)
 
