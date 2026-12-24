@@ -136,17 +136,53 @@ a single pass always leaves a gap open and the closed loop is what reaches full 
 
 ## Results
 
-Batch `20261221T023932`: 96 runs, all completed. The batch covers 4 local models through Ollama, 4 scenarios, 2 modes and 3 repeats with seeds 42–44. A run counts as protected when the last re-test found the attack blocked and the Analyst classified the scenario correctly.
+Two experiments on the same target, with the same 4 local models through Ollama, 4 scenarios and 2 modes. A run counts as protected when the last re-test found the attack blocked and the Analyst classified the scenario correctly.
 
-- **Single-pass vs closed-loop without phishing** (SQL injection, credential guessing, DDoS): 21/36 (58%) protected vs 33/36 (92%), +33 pp.
-- **Phishing is reported separately.** `security_headers` and `content_security_policy` each leave one of the three probed weaknesses open, so single-pass cannot protect the page under any model: 0/12 single-pass vs 12/12 closed-loop.
-- **Analyst classification:** 90/96 runs (94%) classified correctly. All 6 errors are `qwen2.5:0.5b` classifying credential guessing as SQL injection; the other three models are 24/24.
+Both are compared with a **random choice**: a Defender that gets the correct attack type and picks defenses at random. Its expected result is exact, calculated from measurements on the target without an LLM.
 
-Files:
+### Experiment 1: only the defenses meant for the attack type
 
-- [`results/summary_20261221T023932.md`](results/summary_20261221T023932.md): tables by model, scenario and mode, closed-loop iterations, run times, confusion matrices with precision and recall
-- [`results/history_20261221T023932.csv`](results/history_20261221T023932.csv): one row per run
-- [`results/benchmark_20261221.md`](results/benchmark_20261221.md): Analyst accuracy, latency and GPU memory per model. The benchmark uses its own short scenario descriptions, not the matrix texts, so its accuracy is not directly comparable with the matrix.
+Batch `20261221T023932`: 96 runs, 3 repeats. The Evaluator and the Defender see the 2–3 defenses that fit the attack type (the default mode).
+
+- **Single-pass vs closed-loop without phishing:** 21/36 (58%) protected vs 33/36 (92%). This shows what re-testing and trying again gives, not how well the models choose: any order of these defenses blocks the attack within the limit of 3, so a random choice in closed-loop ends protected in 100% of runs.
+- **The models are not shown to choose better than random.** The first defense blocked the attack in 21/36 (58%) runs against 50% for a random choice, which does at least as well with probability 19.3%. Closed-loop runs needed 1.61 defenses on average, the same as a random choice. Without misclassified runs the first defense gives 21/33 (64%) against 48%, probability 5.2%.
+- **Phishing is reported separately.** `security_headers` and `content_security_policy` each leave one of the three probed weaknesses open, so the result is the same for any choice: 0/12 single-pass, 12/12 closed-loop.
+- **Analyst classification:** 90/96 runs (94%) correct. All 6 errors are `qwen2.5:0.5b` classifying credential guessing as SQL injection.
+
+### Experiment 2: all 9 defenses for every attack type
+
+Batch `20261224T202619`: 160 runs, 5 repeats, `--whitelist shared`. The limit stays at 3 defenses, so a poor choice can leave the target unprotected. The hypothesis (the models choose better than random), the metrics and the decision rule were fixed before the run. Misclassified and failed runs count as the worst outcome.
+
+| Metric | Models | Random choice | P |
+| --- | ---: | ---: | ---: |
+| Correct first defense (single-pass, without phishing) | 21/60 (35%) | 15% | 2.1% |
+| Final protection (closed-loop) | 49/80 (61%) | 33% | 1.0% |
+| Number of steps (closed-loop, fewer is better) | 2.26 | 2.67 | 1.2% |
+
+P is the probability that a random choice does at least as well, in the cautious version with one random choice per model and scenario. The rule was P below 5%, so the hypothesis is supported on all three metrics for the four models together.
+
+**This result rests on `qwen3.5:2b-q4_K_M` and `qwen3.5:4b`.** It does not hold for the two smaller models:
+
+| Model | Correct first defense | Final protection | Number of steps |
+| --- | ---: | ---: | ---: |
+| `qwen2.5:0.5b` | 0/15 (0%) | 0/20 (0%) | 3.00 |
+| `qwen3.5:0.8b` | 1/15 (7%) | 13/20 (65%) | 2.70 |
+| `qwen3.5:2b-q4_K_M` | 8/15 (53%) | 16/20 (80%) | 1.95 |
+| `qwen3.5:4b` | 12/15 (80%) | 20/20 (100%) | 1.40 |
+| *Random choice* | *15%* | *33%* | *2.67* |
+
+- `qwen2.5:0.5b` is worse than random on all three metrics. In 15 of its 20 closed-loop runs the Defender kept choosing an already deployed defense and the run failed.
+- `qwen3.5:0.8b` is not better than random on the first defense and the number of steps. Its final protection is above the random expectation, but P is 9.0%.
+- The results by model are descriptive. For the first defense of `qwen3.5:2b-q4_K_M` P is 5.6%, slightly above the 5% level.
+- In credential guessing the four models together end protected in 11/20 (55%) runs, no better than a random choice (58%).
+
+The first launch of this experiment was stopped after 52 runs because of endless generation by `qwen2.5:0.5b`. The answer length was then limited and all 160 runs were started again; see the Deviations section of the plan.
+
+### Files
+
+- Experiment 1: [summary](results/summary_20261221T023932.md), [runs (CSV)](results/history_20261221T023932.csv), [random choice](results/random_baseline.md)
+- Experiment 2: [plan with deviations](results/plan_shared_whitelist.md), [summary](results/summary_20261224T202619.md), [runs (CSV)](results/history_20261224T202619.csv), [random choice](results/random_baseline_shared.md) and its [measurements (CSV)](results/random_baseline_shared.csv)
+- [Model benchmark](results/benchmark_20261221.md): Analyst accuracy, latency and GPU memory. It uses its own short scenario descriptions, so its accuracy is not directly comparable with the experiments.
 
 ## License
 
