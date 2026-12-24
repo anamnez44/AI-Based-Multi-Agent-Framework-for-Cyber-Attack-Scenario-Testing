@@ -1,0 +1,521 @@
+scenario,active_defenses,attack_success_rate
+sql_injection,,1.0
+sql_injection,input_validation,0.4
+sql_injection,waf_rules,0.2
+sql_injection,parameterized_queries,0.0
+sql_injection,login_delay,1.0
+sql_injection,account_lockout,1.0
+sql_injection,rate_limiting,1.0
+sql_injection,response_caching,1.0
+sql_injection,security_headers,1.0
+sql_injection,content_security_policy,1.0
+sql_injection,input_validation; waf_rules,0.2
+sql_injection,input_validation; parameterized_queries,0.0
+sql_injection,input_validation; login_delay,0.4
+sql_injection,input_validation; account_lockout,0.4
+sql_injection,input_validation; rate_limiting,0.4
+sql_injection,input_validation; response_caching,0.4
+sql_injection,input_validation; security_headers,0.4
+sql_injection,input_validation; content_security_policy,0.4
+sql_injection,waf_rules; parameterized_queries,0.0
+sql_injection,waf_rules; login_delay,0.2
+sql_injection,waf_rules; account_lockout,0.2
+sql_injection,waf_rules; rate_limiting,0.2
+sql_injection,waf_rules; response_caching,0.2
+sql_injection,waf_rules; security_headers,0.2
+sql_injection,waf_rules; content_security_policy,0.2
+sql_injection,parameterized_queries; login_delay,0.0
+sql_injection,parameterized_queries; account_lockout,0.0
+sql_injection,parameterized_queries; rate_limiting,0.0
+sql_injection,parameterized_queries; response_caching,0.0
+sql_injection,parameterized_queries; security_headers,0.0
+sql_injection,parameterized_queries; content_security_policy,0.0
+sql_injection,login_delay; account_lockout,1.0
+sql_injection,login_delay; rate_limiting,1.0
+sql_injection,login_delay; response_caching,1.0
+sql_injection,login_delay; security_headers,1.0
+sql_injection,login_delay; content_security_policy,1.0
+sql_injection,account_lockout; rate_limiting,1.0
+sql_injection,account_lockout; response_caching,1.0
+sql_injection,account_lockout; security_headers,1.0
+sql_injection,account_lockout; content_security_policy,1.0
+sql_injection,rate_limiting; response_caching,1.0
+sql_injection,rate_limiting; security_headers,1.0
+sql_injection,rate_limiting; content_security_policy,1.0
+sql_injection,response_caching; security_headers,1.0
+sql_injection,response_caching; content_security_policy,1.0
+sql_injection,security_headers; content_security_policy,1.0
+sql_injection,input_validation; waf_rules; parameterized_queries,0.0
+sql_injection,input_validation; waf_rules; login_delay,0.2
+sql_injection,input_validation; waf_rules; account_lockout,0.2
+sql_injection,input_validation; waf_rules; rate_limiting,0.2
+sql_injection,input_validation; waf_rules; response_caching,0.2
+sql_injection,input_validation; waf_rules; security_headers,0.2
+sql_injection,input_validation; waf_rules; content_security_policy,0.2
+sql_injection,input_validation; parameterized_queries; login_delay,0.0
+sql_injection,input_validation; parameterized_queries; account_lockout,0.0
+sql_injection,input_validation; parameterized_queries; rate_limiting,0.0
+sql_injection,input_validation; parameterized_queries; response_caching,0.0
+sql_injection,input_validation; parameterized_queries; security_headers,0.0
+sql_injection,input_validation; parameterized_queries; content_security_policy,0.0
+sql_injection,input_validation; login_delay; account_lockout,0.4
+sql_injection,input_validation; login_delay; rate_limiting,0.4
+sql_injection,input_validation; login_delay; response_caching,0.4
+sql_injection,input_validation; login_delay; security_headers,0.4
+sql_injection,input_validation; login_delay; content_security_policy,0.4
+sql_injection,input_validation; account_lockout; rate_limiting,0.4
+sql_injection,input_validation; account_lockout; response_caching,0.4
+sql_injection,input_validation; account_lockout; security_headers,0.4
+sql_injection,input_validation; account_lockout; content_security_policy,0.4
+sql_injection,input_validation; rate_limiting; response_caching,0.4
+sql_injection,input_validation; rate_limiting; security_headers,0.4
+sql_injection,input_validation; rate_limiting; content_security_policy,0.4
+sql_injection,input_validation; response_caching; security_headers,0.4
+sql_injection,input_validation; response_caching; content_security_policy,0.4
+sql_injection,input_validation; security_headers; content_security_policy,0.4
+sql_injection,waf_rules; parameterized_queries; login_delay,0.0
+sql_injection,waf_rules; parameterized_queries; account_lockout,0.0
+sql_injection,waf_rules; parameterized_queries; rate_limiting,0.0
+sql_injection,waf_rules; parameterized_queries; response_caching,0.0
+sql_injection,waf_rules; parameterized_queries; security_headers,0.0
+sql_injection,waf_rules; parameterized_queries; content_security_policy,0.0
+sql_injection,waf_rules; login_delay; account_lockout,0.2
+sql_injection,waf_rules; login_delay; rate_limiting,0.2
+sql_injection,waf_rules; login_delay; response_caching,0.2
+sql_injection,waf_rules; login_delay; security_headers,0.2
+sql_injection,waf_rules; login_delay; content_security_policy,0.2
+sql_injection,waf_rules; account_lockout; rate_limiting,0.2
+sql_injection,waf_rules; account_lockout; response_caching,0.2
+sql_injection,waf_rules; account_lockout; security_headers,0.2
+sql_injection,waf_rules; account_lockout; content_security_policy,0.2
+sql_injection,waf_rules; rate_limiting; response_caching,0.2
+sql_injection,waf_rules; rate_limiting; security_headers,0.2
+sql_injection,waf_rules; rate_limiting; content_security_policy,0.2
+sql_injection,waf_rules; response_caching; security_headers,0.2
+sql_injection,waf_rules; response_caching; content_security_policy,0.2
+sql_injection,waf_rules; security_headers; content_security_policy,0.2
+sql_injection,parameterized_queries; login_delay; account_lockout,0.0
+sql_injection,parameterized_queries; login_delay; rate_limiting,0.0
+sql_injection,parameterized_queries; login_delay; response_caching,0.0
+sql_injection,parameterized_queries; login_delay; security_headers,0.0
+sql_injection,parameterized_queries; login_delay; content_security_policy,0.0
+sql_injection,parameterized_queries; account_lockout; rate_limiting,0.0
+sql_injection,parameterized_queries; account_lockout; response_caching,0.0
+sql_injection,parameterized_queries; account_lockout; security_headers,0.0
+sql_injection,parameterized_queries; account_lockout; content_security_policy,0.0
+sql_injection,parameterized_queries; rate_limiting; response_caching,0.0
+sql_injection,parameterized_queries; rate_limiting; security_headers,0.0
+sql_injection,parameterized_queries; rate_limiting; content_security_policy,0.0
+sql_injection,parameterized_queries; response_caching; security_headers,0.0
+sql_injection,parameterized_queries; response_caching; content_security_policy,0.0
+sql_injection,parameterized_queries; security_headers; content_security_policy,0.0
+sql_injection,login_delay; account_lockout; rate_limiting,1.0
+sql_injection,login_delay; account_lockout; response_caching,1.0
+sql_injection,login_delay; account_lockout; security_headers,1.0
+sql_injection,login_delay; account_lockout; content_security_policy,1.0
+sql_injection,login_delay; rate_limiting; response_caching,1.0
+sql_injection,login_delay; rate_limiting; security_headers,1.0
+sql_injection,login_delay; rate_limiting; content_security_policy,1.0
+sql_injection,login_delay; response_caching; security_headers,1.0
+sql_injection,login_delay; response_caching; content_security_policy,1.0
+sql_injection,login_delay; security_headers; content_security_policy,1.0
+sql_injection,account_lockout; rate_limiting; response_caching,1.0
+sql_injection,account_lockout; rate_limiting; security_headers,1.0
+sql_injection,account_lockout; rate_limiting; content_security_policy,1.0
+sql_injection,account_lockout; response_caching; security_headers,1.0
+sql_injection,account_lockout; response_caching; content_security_policy,1.0
+sql_injection,account_lockout; security_headers; content_security_policy,1.0
+sql_injection,rate_limiting; response_caching; security_headers,1.0
+sql_injection,rate_limiting; response_caching; content_security_policy,1.0
+sql_injection,rate_limiting; security_headers; content_security_policy,1.0
+sql_injection,response_caching; security_headers; content_security_policy,1.0
+brute_force,,0.125
+brute_force,input_validation,0.125
+brute_force,waf_rules,0.125
+brute_force,parameterized_queries,0.125
+brute_force,login_delay,0.125
+brute_force,account_lockout,0.0
+brute_force,rate_limiting,0.0
+brute_force,response_caching,0.125
+brute_force,security_headers,0.125
+brute_force,content_security_policy,0.125
+brute_force,input_validation; waf_rules,0.125
+brute_force,input_validation; parameterized_queries,0.125
+brute_force,input_validation; login_delay,0.125
+brute_force,input_validation; account_lockout,0.0
+brute_force,input_validation; rate_limiting,0.0
+brute_force,input_validation; response_caching,0.125
+brute_force,input_validation; security_headers,0.125
+brute_force,input_validation; content_security_policy,0.125
+brute_force,waf_rules; parameterized_queries,0.125
+brute_force,waf_rules; login_delay,0.125
+brute_force,waf_rules; account_lockout,0.0
+brute_force,waf_rules; rate_limiting,0.0
+brute_force,waf_rules; response_caching,0.125
+brute_force,waf_rules; security_headers,0.125
+brute_force,waf_rules; content_security_policy,0.125
+brute_force,parameterized_queries; login_delay,0.125
+brute_force,parameterized_queries; account_lockout,0.0
+brute_force,parameterized_queries; rate_limiting,0.0
+brute_force,parameterized_queries; response_caching,0.125
+brute_force,parameterized_queries; security_headers,0.125
+brute_force,parameterized_queries; content_security_policy,0.125
+brute_force,login_delay; account_lockout,0.0
+brute_force,login_delay; rate_limiting,0.0
+brute_force,login_delay; response_caching,0.125
+brute_force,login_delay; security_headers,0.125
+brute_force,login_delay; content_security_policy,0.125
+brute_force,account_lockout; rate_limiting,0.0
+brute_force,account_lockout; response_caching,0.0
+brute_force,account_lockout; security_headers,0.0
+brute_force,account_lockout; content_security_policy,0.0
+brute_force,rate_limiting; response_caching,0.0
+brute_force,rate_limiting; security_headers,0.0
+brute_force,rate_limiting; content_security_policy,0.0
+brute_force,response_caching; security_headers,0.125
+brute_force,response_caching; content_security_policy,0.125
+brute_force,security_headers; content_security_policy,0.125
+brute_force,input_validation; waf_rules; parameterized_queries,0.125
+brute_force,input_validation; waf_rules; login_delay,0.125
+brute_force,input_validation; waf_rules; account_lockout,0.0
+brute_force,input_validation; waf_rules; rate_limiting,0.0
+brute_force,input_validation; waf_rules; response_caching,0.125
+brute_force,input_validation; waf_rules; security_headers,0.125
+brute_force,input_validation; waf_rules; content_security_policy,0.125
+brute_force,input_validation; parameterized_queries; login_delay,0.125
+brute_force,input_validation; parameterized_queries; account_lockout,0.0
+brute_force,input_validation; parameterized_queries; rate_limiting,0.0
+brute_force,input_validation; parameterized_queries; response_caching,0.125
+brute_force,input_validation; parameterized_queries; security_headers,0.125
+brute_force,input_validation; parameterized_queries; content_security_policy,0.125
+brute_force,input_validation; login_delay; account_lockout,0.0
+brute_force,input_validation; login_delay; rate_limiting,0.0
+brute_force,input_validation; login_delay; response_caching,0.125
+brute_force,input_validation; login_delay; security_headers,0.125
+brute_force,input_validation; login_delay; content_security_policy,0.125
+brute_force,input_validation; account_lockout; rate_limiting,0.0
+brute_force,input_validation; account_lockout; response_caching,0.0
+brute_force,input_validation; account_lockout; security_headers,0.0
+brute_force,input_validation; account_lockout; content_security_policy,0.0
+brute_force,input_validation; rate_limiting; response_caching,0.0
+brute_force,input_validation; rate_limiting; security_headers,0.0
+brute_force,input_validation; rate_limiting; content_security_policy,0.0
+brute_force,input_validation; response_caching; security_headers,0.125
+brute_force,input_validation; response_caching; content_security_policy,0.125
+brute_force,input_validation; security_headers; content_security_policy,0.125
+brute_force,waf_rules; parameterized_queries; login_delay,0.125
+brute_force,waf_rules; parameterized_queries; account_lockout,0.0
+brute_force,waf_rules; parameterized_queries; rate_limiting,0.0
+brute_force,waf_rules; parameterized_queries; response_caching,0.125
+brute_force,waf_rules; parameterized_queries; security_headers,0.125
+brute_force,waf_rules; parameterized_queries; content_security_policy,0.125
+brute_force,waf_rules; login_delay; account_lockout,0.0
+brute_force,waf_rules; login_delay; rate_limiting,0.0
+brute_force,waf_rules; login_delay; response_caching,0.125
+brute_force,waf_rules; login_delay; security_headers,0.125
+brute_force,waf_rules; login_delay; content_security_policy,0.125
+brute_force,waf_rules; account_lockout; rate_limiting,0.0
+brute_force,waf_rules; account_lockout; response_caching,0.0
+brute_force,waf_rules; account_lockout; security_headers,0.0
+brute_force,waf_rules; account_lockout; content_security_policy,0.0
+brute_force,waf_rules; rate_limiting; response_caching,0.0
+brute_force,waf_rules; rate_limiting; security_headers,0.0
+brute_force,waf_rules; rate_limiting; content_security_policy,0.0
+brute_force,waf_rules; response_caching; security_headers,0.125
+brute_force,waf_rules; response_caching; content_security_policy,0.125
+brute_force,waf_rules; security_headers; content_security_policy,0.125
+brute_force,parameterized_queries; login_delay; account_lockout,0.0
+brute_force,parameterized_queries; login_delay; rate_limiting,0.0
+brute_force,parameterized_queries; login_delay; response_caching,0.125
+brute_force,parameterized_queries; login_delay; security_headers,0.125
+brute_force,parameterized_queries; login_delay; content_security_policy,0.125
+brute_force,parameterized_queries; account_lockout; rate_limiting,0.0
+brute_force,parameterized_queries; account_lockout; response_caching,0.0
+brute_force,parameterized_queries; account_lockout; security_headers,0.0
+brute_force,parameterized_queries; account_lockout; content_security_policy,0.0
+brute_force,parameterized_queries; rate_limiting; response_caching,0.0
+brute_force,parameterized_queries; rate_limiting; security_headers,0.0
+brute_force,parameterized_queries; rate_limiting; content_security_policy,0.0
+brute_force,parameterized_queries; response_caching; security_headers,0.125
+brute_force,parameterized_queries; response_caching; content_security_policy,0.125
+brute_force,parameterized_queries; security_headers; content_security_policy,0.125
+brute_force,login_delay; account_lockout; rate_limiting,0.0
+brute_force,login_delay; account_lockout; response_caching,0.0
+brute_force,login_delay; account_lockout; security_headers,0.0
+brute_force,login_delay; account_lockout; content_security_policy,0.0
+brute_force,login_delay; rate_limiting; response_caching,0.0
+brute_force,login_delay; rate_limiting; security_headers,0.0
+brute_force,login_delay; rate_limiting; content_security_policy,0.0
+brute_force,login_delay; response_caching; security_headers,0.125
+brute_force,login_delay; response_caching; content_security_policy,0.125
+brute_force,login_delay; security_headers; content_security_policy,0.125
+brute_force,account_lockout; rate_limiting; response_caching,0.0
+brute_force,account_lockout; rate_limiting; security_headers,0.0
+brute_force,account_lockout; rate_limiting; content_security_policy,0.0
+brute_force,account_lockout; response_caching; security_headers,0.0
+brute_force,account_lockout; response_caching; content_security_policy,0.0
+brute_force,account_lockout; security_headers; content_security_policy,0.0
+brute_force,rate_limiting; response_caching; security_headers,0.0
+brute_force,rate_limiting; response_caching; content_security_policy,0.0
+brute_force,rate_limiting; security_headers; content_security_policy,0.0
+brute_force,response_caching; security_headers; content_security_policy,0.125
+ddos,,1.0
+ddos,input_validation,1.0
+ddos,waf_rules,1.0
+ddos,parameterized_queries,1.0
+ddos,login_delay,1.0
+ddos,account_lockout,1.0
+ddos,rate_limiting,0.0
+ddos,response_caching,0.5
+ddos,security_headers,1.0
+ddos,content_security_policy,1.0
+ddos,input_validation; waf_rules,1.0
+ddos,input_validation; parameterized_queries,1.0
+ddos,input_validation; login_delay,1.0
+ddos,input_validation; account_lockout,1.0
+ddos,input_validation; rate_limiting,0.0
+ddos,input_validation; response_caching,0.5
+ddos,input_validation; security_headers,1.0
+ddos,input_validation; content_security_policy,1.0
+ddos,waf_rules; parameterized_queries,1.0
+ddos,waf_rules; login_delay,1.0
+ddos,waf_rules; account_lockout,1.0
+ddos,waf_rules; rate_limiting,0.0
+ddos,waf_rules; response_caching,0.5
+ddos,waf_rules; security_headers,1.0
+ddos,waf_rules; content_security_policy,1.0
+ddos,parameterized_queries; login_delay,1.0
+ddos,parameterized_queries; account_lockout,1.0
+ddos,parameterized_queries; rate_limiting,0.0
+ddos,parameterized_queries; response_caching,0.5
+ddos,parameterized_queries; security_headers,1.0
+ddos,parameterized_queries; content_security_policy,1.0
+ddos,login_delay; account_lockout,1.0
+ddos,login_delay; rate_limiting,0.0
+ddos,login_delay; response_caching,0.5
+ddos,login_delay; security_headers,1.0
+ddos,login_delay; content_security_policy,1.0
+ddos,account_lockout; rate_limiting,0.0
+ddos,account_lockout; response_caching,0.5
+ddos,account_lockout; security_headers,1.0
+ddos,account_lockout; content_security_policy,1.0
+ddos,rate_limiting; response_caching,0.0
+ddos,rate_limiting; security_headers,0.0
+ddos,rate_limiting; content_security_policy,0.0
+ddos,response_caching; security_headers,0.5
+ddos,response_caching; content_security_policy,0.5
+ddos,security_headers; content_security_policy,1.0
+ddos,input_validation; waf_rules; parameterized_queries,1.0
+ddos,input_validation; waf_rules; login_delay,1.0
+ddos,input_validation; waf_rules; account_lockout,1.0
+ddos,input_validation; waf_rules; rate_limiting,0.0
+ddos,input_validation; waf_rules; response_caching,0.5
+ddos,input_validation; waf_rules; security_headers,1.0
+ddos,input_validation; waf_rules; content_security_policy,1.0
+ddos,input_validation; parameterized_queries; login_delay,1.0
+ddos,input_validation; parameterized_queries; account_lockout,1.0
+ddos,input_validation; parameterized_queries; rate_limiting,0.0
+ddos,input_validation; parameterized_queries; response_caching,0.5
+ddos,input_validation; parameterized_queries; security_headers,1.0
+ddos,input_validation; parameterized_queries; content_security_policy,1.0
+ddos,input_validation; login_delay; account_lockout,1.0
+ddos,input_validation; login_delay; rate_limiting,0.0
+ddos,input_validation; login_delay; response_caching,0.5
+ddos,input_validation; login_delay; security_headers,1.0
+ddos,input_validation; login_delay; content_security_policy,1.0
+ddos,input_validation; account_lockout; rate_limiting,0.0
+ddos,input_validation; account_lockout; response_caching,0.5
+ddos,input_validation; account_lockout; security_headers,1.0
+ddos,input_validation; account_lockout; content_security_policy,1.0
+ddos,input_validation; rate_limiting; response_caching,0.0
+ddos,input_validation; rate_limiting; security_headers,0.0
+ddos,input_validation; rate_limiting; content_security_policy,0.0
+ddos,input_validation; response_caching; security_headers,0.5
+ddos,input_validation; response_caching; content_security_policy,0.5
+ddos,input_validation; security_headers; content_security_policy,1.0
+ddos,waf_rules; parameterized_queries; login_delay,1.0
+ddos,waf_rules; parameterized_queries; account_lockout,1.0
+ddos,waf_rules; parameterized_queries; rate_limiting,0.0
+ddos,waf_rules; parameterized_queries; response_caching,0.5
+ddos,waf_rules; parameterized_queries; security_headers,1.0
+ddos,waf_rules; parameterized_queries; content_security_policy,1.0
+ddos,waf_rules; login_delay; account_lockout,1.0
+ddos,waf_rules; login_delay; rate_limiting,0.0
+ddos,waf_rules; login_delay; response_caching,0.5
+ddos,waf_rules; login_delay; security_headers,1.0
+ddos,waf_rules; login_delay; content_security_policy,1.0
+ddos,waf_rules; account_lockout; rate_limiting,0.0
+ddos,waf_rules; account_lockout; response_caching,0.5
+ddos,waf_rules; account_lockout; security_headers,1.0
+ddos,waf_rules; account_lockout; content_security_policy,1.0
+ddos,waf_rules; rate_limiting; response_caching,0.0
+ddos,waf_rules; rate_limiting; security_headers,0.0
+ddos,waf_rules; rate_limiting; content_security_policy,0.0
+ddos,waf_rules; response_caching; security_headers,0.5
+ddos,waf_rules; response_caching; content_security_policy,0.5
+ddos,waf_rules; security_headers; content_security_policy,1.0
+ddos,parameterized_queries; login_delay; account_lockout,1.0
+ddos,parameterized_queries; login_delay; rate_limiting,0.0
+ddos,parameterized_queries; login_delay; response_caching,0.5
+ddos,parameterized_queries; login_delay; security_headers,1.0
+ddos,parameterized_queries; login_delay; content_security_policy,1.0
+ddos,parameterized_queries; account_lockout; rate_limiting,0.0
+ddos,parameterized_queries; account_lockout; response_caching,0.5
+ddos,parameterized_queries; account_lockout; security_headers,1.0
+ddos,parameterized_queries; account_lockout; content_security_policy,1.0
+ddos,parameterized_queries; rate_limiting; response_caching,0.0
+ddos,parameterized_queries; rate_limiting; security_headers,0.0
+ddos,parameterized_queries; rate_limiting; content_security_policy,0.0
+ddos,parameterized_queries; response_caching; security_headers,0.5
+ddos,parameterized_queries; response_caching; content_security_policy,0.5
+ddos,parameterized_queries; security_headers; content_security_policy,1.0
+ddos,login_delay; account_lockout; rate_limiting,0.0
+ddos,login_delay; account_lockout; response_caching,0.5
+ddos,login_delay; account_lockout; security_headers,1.0
+ddos,login_delay; account_lockout; content_security_policy,1.0
+ddos,login_delay; rate_limiting; response_caching,0.0
+ddos,login_delay; rate_limiting; security_headers,0.0
+ddos,login_delay; rate_limiting; content_security_policy,0.0
+ddos,login_delay; response_caching; security_headers,0.5
+ddos,login_delay; response_caching; content_security_policy,0.5
+ddos,login_delay; security_headers; content_security_policy,1.0
+ddos,account_lockout; rate_limiting; response_caching,0.0
+ddos,account_lockout; rate_limiting; security_headers,0.0
+ddos,account_lockout; rate_limiting; content_security_policy,0.0
+ddos,account_lockout; response_caching; security_headers,0.5
+ddos,account_lockout; response_caching; content_security_policy,0.5
+ddos,account_lockout; security_headers; content_security_policy,1.0
+ddos,rate_limiting; response_caching; security_headers,0.0
+ddos,rate_limiting; response_caching; content_security_policy,0.0
+ddos,rate_limiting; security_headers; content_security_policy,0.0
+ddos,response_caching; security_headers; content_security_policy,0.5
+phishing,,1.0
+phishing,input_validation,1.0
+phishing,waf_rules,1.0
+phishing,parameterized_queries,1.0
+phishing,login_delay,1.0
+phishing,account_lockout,1.0
+phishing,rate_limiting,1.0
+phishing,response_caching,1.0
+phishing,security_headers,0.3333333333333333
+phishing,content_security_policy,0.3333333333333333
+phishing,input_validation; waf_rules,1.0
+phishing,input_validation; parameterized_queries,1.0
+phishing,input_validation; login_delay,1.0
+phishing,input_validation; account_lockout,1.0
+phishing,input_validation; rate_limiting,1.0
+phishing,input_validation; response_caching,1.0
+phishing,input_validation; security_headers,0.3333333333333333
+phishing,input_validation; content_security_policy,0.3333333333333333
+phishing,waf_rules; parameterized_queries,1.0
+phishing,waf_rules; login_delay,1.0
+phishing,waf_rules; account_lockout,1.0
+phishing,waf_rules; rate_limiting,1.0
+phishing,waf_rules; response_caching,1.0
+phishing,waf_rules; security_headers,0.3333333333333333
+phishing,waf_rules; content_security_policy,0.3333333333333333
+phishing,parameterized_queries; login_delay,1.0
+phishing,parameterized_queries; account_lockout,1.0
+phishing,parameterized_queries; rate_limiting,1.0
+phishing,parameterized_queries; response_caching,1.0
+phishing,parameterized_queries; security_headers,0.3333333333333333
+phishing,parameterized_queries; content_security_policy,0.3333333333333333
+phishing,login_delay; account_lockout,1.0
+phishing,login_delay; rate_limiting,1.0
+phishing,login_delay; response_caching,1.0
+phishing,login_delay; security_headers,0.3333333333333333
+phishing,login_delay; content_security_policy,0.3333333333333333
+phishing,account_lockout; rate_limiting,1.0
+phishing,account_lockout; response_caching,1.0
+phishing,account_lockout; security_headers,0.3333333333333333
+phishing,account_lockout; content_security_policy,0.3333333333333333
+phishing,rate_limiting; response_caching,1.0
+phishing,rate_limiting; security_headers,0.3333333333333333
+phishing,rate_limiting; content_security_policy,0.3333333333333333
+phishing,response_caching; security_headers,0.3333333333333333
+phishing,response_caching; content_security_policy,0.3333333333333333
+phishing,security_headers; content_security_policy,0.0
+phishing,input_validation; waf_rules; parameterized_queries,1.0
+phishing,input_validation; waf_rules; login_delay,1.0
+phishing,input_validation; waf_rules; account_lockout,1.0
+phishing,input_validation; waf_rules; rate_limiting,1.0
+phishing,input_validation; waf_rules; response_caching,1.0
+phishing,input_validation; waf_rules; security_headers,0.3333333333333333
+phishing,input_validation; waf_rules; content_security_policy,0.3333333333333333
+phishing,input_validation; parameterized_queries; login_delay,1.0
+phishing,input_validation; parameterized_queries; account_lockout,1.0
+phishing,input_validation; parameterized_queries; rate_limiting,1.0
+phishing,input_validation; parameterized_queries; response_caching,1.0
+phishing,input_validation; parameterized_queries; security_headers,0.3333333333333333
+phishing,input_validation; parameterized_queries; content_security_policy,0.3333333333333333
+phishing,input_validation; login_delay; account_lockout,1.0
+phishing,input_validation; login_delay; rate_limiting,1.0
+phishing,input_validation; login_delay; response_caching,1.0
+phishing,input_validation; login_delay; security_headers,0.3333333333333333
+phishing,input_validation; login_delay; content_security_policy,0.3333333333333333
+phishing,input_validation; account_lockout; rate_limiting,1.0
+phishing,input_validation; account_lockout; response_caching,1.0
+phishing,input_validation; account_lockout; security_headers,0.3333333333333333
+phishing,input_validation; account_lockout; content_security_policy,0.3333333333333333
+phishing,input_validation; rate_limiting; response_caching,1.0
+phishing,input_validation; rate_limiting; security_headers,0.3333333333333333
+phishing,input_validation; rate_limiting; content_security_policy,0.3333333333333333
+phishing,input_validation; response_caching; security_headers,0.3333333333333333
+phishing,input_validation; response_caching; content_security_policy,0.3333333333333333
+phishing,input_validation; security_headers; content_security_policy,0.0
+phishing,waf_rules; parameterized_queries; login_delay,1.0
+phishing,waf_rules; parameterized_queries; account_lockout,1.0
+phishing,waf_rules; parameterized_queries; rate_limiting,1.0
+phishing,waf_rules; parameterized_queries; response_caching,1.0
+phishing,waf_rules; parameterized_queries; security_headers,0.3333333333333333
+phishing,waf_rules; parameterized_queries; content_security_policy,0.3333333333333333
+phishing,waf_rules; login_delay; account_lockout,1.0
+phishing,waf_rules; login_delay; rate_limiting,1.0
+phishing,waf_rules; login_delay; response_caching,1.0
+phishing,waf_rules; login_delay; security_headers,0.3333333333333333
+phishing,waf_rules; login_delay; content_security_policy,0.3333333333333333
+phishing,waf_rules; account_lockout; rate_limiting,1.0
+phishing,waf_rules; account_lockout; response_caching,1.0
+phishing,waf_rules; account_lockout; security_headers,0.3333333333333333
+phishing,waf_rules; account_lockout; content_security_policy,0.3333333333333333
+phishing,waf_rules; rate_limiting; response_caching,1.0
+phishing,waf_rules; rate_limiting; security_headers,0.3333333333333333
+phishing,waf_rules; rate_limiting; content_security_policy,0.3333333333333333
+phishing,waf_rules; response_caching; security_headers,0.3333333333333333
+phishing,waf_rules; response_caching; content_security_policy,0.3333333333333333
+phishing,waf_rules; security_headers; content_security_policy,0.0
+phishing,parameterized_queries; login_delay; account_lockout,1.0
+phishing,parameterized_queries; login_delay; rate_limiting,1.0
+phishing,parameterized_queries; login_delay; response_caching,1.0
+phishing,parameterized_queries; login_delay; security_headers,0.3333333333333333
+phishing,parameterized_queries; login_delay; content_security_policy,0.3333333333333333
+phishing,parameterized_queries; account_lockout; rate_limiting,1.0
+phishing,parameterized_queries; account_lockout; response_caching,1.0
+phishing,parameterized_queries; account_lockout; security_headers,0.3333333333333333
+phishing,parameterized_queries; account_lockout; content_security_policy,0.3333333333333333
+phishing,parameterized_queries; rate_limiting; response_caching,1.0
+phishing,parameterized_queries; rate_limiting; security_headers,0.3333333333333333
+phishing,parameterized_queries; rate_limiting; content_security_policy,0.3333333333333333
+phishing,parameterized_queries; response_caching; security_headers,0.3333333333333333
+phishing,parameterized_queries; response_caching; content_security_policy,0.3333333333333333
+phishing,parameterized_queries; security_headers; content_security_policy,0.0
+phishing,login_delay; account_lockout; rate_limiting,1.0
+phishing,login_delay; account_lockout; response_caching,1.0
+phishing,login_delay; account_lockout; security_headers,0.3333333333333333
+phishing,login_delay; account_lockout; content_security_policy,0.3333333333333333
+phishing,login_delay; rate_limiting; response_caching,1.0
+phishing,login_delay; rate_limiting; security_headers,0.3333333333333333
+phishing,login_delay; rate_limiting; content_security_policy,0.3333333333333333
+phishing,login_delay; response_caching; security_headers,0.3333333333333333
+phishing,login_delay; response_caching; content_security_policy,0.3333333333333333
+phishing,login_delay; security_headers; content_security_policy,0.0
+phishing,account_lockout; rate_limiting; response_caching,1.0
+phishing,account_lockout; rate_limiting; security_headers,0.3333333333333333
+phishing,account_lockout; rate_limiting; content_security_policy,0.3333333333333333
+phishing,account_lockout; response_caching; security_headers,0.3333333333333333
+phishing,account_lockout; response_caching; content_security_policy,0.3333333333333333
+phishing,account_lockout; security_headers; content_security_policy,0.0
+phishing,rate_limiting; response_caching; security_headers,0.3333333333333333
+phishing,rate_limiting; response_caching; content_security_policy,0.3333333333333333
+phishing,rate_limiting; security_headers; content_security_policy,0.0
+phishing,response_caching; security_headers; content_security_policy,0.0
