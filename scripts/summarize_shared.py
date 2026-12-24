@@ -151,6 +151,24 @@ def conclusion(metric: Metric, main: Result, valid: Result | None) -> str:
     return line
 
 
+def by_model_conclusion(rows: list[dict], models: list[str], draws: dict) -> str:
+    """Which models beat the random expectation: the pooled verdict can hide that some do not."""
+    ahead, behind = [], []
+    for model in models:
+        results = [(m, evaluate([r for r in rows if r["model"] == model], m, draws)) for m in METRICS]
+        lost = [
+            f"{m.title.lower()} {shown(m, r)[0]} against {shown(m, r)[1]}" for m, r in results
+            if not (r.observed < r.expected if m.lower_is_better else r.observed > r.expected)
+        ]
+        if lost:
+            behind.append(f"{code(model)} is no better on: {', '.join(lost)}")
+        else:
+            ahead.append(code(model))
+    text = ("- **By model** (all runs, descriptive): better than the random expectation on all metrics: "
+            f"{', '.join(ahead) or 'none'}.")
+    return text + (" " + ". ".join(behind) + "." if behind else "")
+
+
 def render(rows: list[dict], rates: Rates, batch: str, source: str, baseline: str, deviations: str) -> str:
     draws = random_draws(rates, BUDGET)
     models = sorted({r["model"] for r in rows})
@@ -184,6 +202,7 @@ def render(rows: list[dict], rates: Rates, batch: str, source: str, baseline: st
         f"for a metric if the cautious probability over all runs is below {LEVEL:.0%}.",
         "",
         *(conclusion(m, r, evaluate(valid, m, draws)) for m, r in zip(METRICS, main)),
+        by_model_conclusion(rows, models, draws),
         "",
         "## Definitions",
         "",
