@@ -7,9 +7,9 @@ The LLM only adds judgement: severity, findings and which defenses to recommend 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import HumanMessage, SystemMessage
 
-from ..catalog import DEFENSE_DESCRIPTIONS, defenses_for
+from ..catalog import DEFENSE_DESCRIPTIONS, Whitelist, defenses_for
 from ..llm import LLMCallStats, invoke_structured
-from ..schemas import Assessment, EvaluationReport, ExecutionResult
+from ..schemas import Assessment, DefenseId, EvaluationReport, ExecutionResult
 
 SYSTEM_PROMPT = """You are the Evaluator agent of a multi-agent system that tests and neutralizes
 cyber attacks against a web application in an isolated lab. You receive the measured result of an
@@ -22,14 +22,14 @@ Rules:
 - If the attack was fully blocked, set severity to low and recommend no further defenses."""
 
 
-def _defense_catalog(attack_type) -> str:
+def _defense_catalog(available: list[DefenseId]) -> str:
     lines = []
-    for defense in defenses_for(attack_type):
+    for defense in available:
         lines.append(f"- {defense.value}: {DEFENSE_DESCRIPTIONS[defense]}")
     return "\n".join(lines)
 
 
-def _facts(execution: ExecutionResult, applied_defenses: list[str]) -> str:
+def _facts(execution: ExecutionResult, applied_defenses: list[str], available: list[DefenseId]) -> str:
     sample = "\n".join(
         f"  - [{'success' if a.succeeded else 'failed'}] {a.payload}: {a.evidence}"
         for a in execution.attempts
@@ -43,19 +43,21 @@ def _facts(execution: ExecutionResult, applied_defenses: list[str]) -> str:
         f"({execution.successful_attempts}/{len(execution.attempts)} attempts)\n"
         f"Defenses already applied: {applied}\n"
         f"Attempts:\n{sample}\n\n"
-        f"Available defenses:\n{_defense_catalog(execution.attack_type)}"
+        f"Available defenses:\n{_defense_catalog(available)}"
     )
 
 
 class EvaluatorAgent:
-    def __init__(self, llm: BaseChatModel, max_retries: int = 2):
+    def __init__(self, llm: BaseChatModel, max_retries: int = 2, whitelist: Whitelist = "per_attack"):
         self.llm = llm
         self.max_retries = max_retries
+        self.whitelist = whitelist
 
     def evaluate(
         self, execution: ExecutionResult, applied_defenses: list[str]
     ) -> tuple[EvaluationReport, LLMCallStats]:
-        allowed = {d.value for d in defenses_for(execution.attack_type)}
+        available = defenses_for(execution.attack_type, self.whitelist)
+        allowed = {d.value for d in available}
 
         def check(assessment: Assessment) -> None:
             chosen = {d.value for d in assessment.recommended_defenses}
@@ -66,7 +68,7 @@ class EvaluatorAgent:
                     f"{execution.attack_type.value}; choose from {sorted(allowed)}"
                 )
 
-        messages = [SystemMessage(SYSTEM_PROMPT), HumanMessage(_facts(execution, applied_defenses))]
+        messages = [SystemMessage(SYSTEM_PROMPT), HumanMessage(_facts(execution, applied_defenses, available))]
         assessment, stats = invoke_structured(
             self.llm, Assessment, messages, self.max_retries, validate=check
         )

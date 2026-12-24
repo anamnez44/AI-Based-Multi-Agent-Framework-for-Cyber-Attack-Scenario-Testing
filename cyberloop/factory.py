@@ -18,7 +18,8 @@ def build_deps(settings: Settings, client: httpx.Client) -> LoopDeps:
     return LoopDeps(
         analyst=AnalystAgent(llm, settings.llm_max_retries),
         executor=ExecutorAgent(client),
-        evaluator=EvaluatorAgent(llm, settings.llm_max_retries),
+        evaluator=EvaluatorAgent(llm, settings.llm_max_retries, settings.defense_whitelist),
         defender=DefenderAgent(llm, settings.llm_max_retries),
         control=TargetControl(client),
+        whitelist=settings.defense_whitelist,
     )

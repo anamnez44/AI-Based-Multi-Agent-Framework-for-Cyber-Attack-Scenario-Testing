@@ -4,6 +4,7 @@ from typing import Literal, TypedDict
 
 from pydantic import BaseModel
 
+from ..catalog import Whitelist
 from ..schemas import AttackPlan, DefenseAction, EvaluationReport, ExecutionResult
 
 Mode = Literal["closed_loop", "single_pass"]
@@ -41,9 +42,12 @@ class RunResult(BaseModel):
     initial_success_rate: float
     final_success_rate: float
     records: list[IterationRecord]
+    whitelist: Whitelist = "per_attack"
 
     @classmethod
-    def from_state(cls, state: LoopState, stop_reason: str) -> "RunResult":
+    def from_state(
+        cls, state: LoopState, stop_reason: str, whitelist: Whitelist = "per_attack"
+    ) -> "RunResult":
         history = state["history"]
         last = history[-1].execution
         return cls(
@@ -57,4 +61,5 @@ class RunResult(BaseModel):
             initial_success_rate=history[0].execution.success_rate,
             final_success_rate=last.success_rate,
             records=history,
+            whitelist=whitelist,
         )

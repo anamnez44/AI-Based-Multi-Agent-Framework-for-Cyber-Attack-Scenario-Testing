@@ -3,6 +3,8 @@ from typing import Literal
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from .catalog import Whitelist
+
 
 class Settings(BaseSettings):
     """Runtime configuration read from environment variables and the .env file."""
@@ -22,4 +24,5 @@ class Settings(BaseSettings):
 
     target_url: str = "http://localhost:8080"
     max_iterations: int = 3
+    defense_whitelist: Whitelist = "per_attack"
     history_db: str = "data/history.db"

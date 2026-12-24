@@ -1,8 +1,18 @@
 """Local knowledge base given to the agents: MITRE ATT&CK techniques, defense whitelist, target endpoints."""
 
+from typing import Literal
+
 from .schemas import AttackType, DefenseId
 
-__all__ = ["MITRE_TECHNIQUES", "DEFENSES", "TARGET_ENDPOINTS", "DEFENSE_DESCRIPTIONS", "defenses_for"]
+__all__ = [
+    "MITRE_TECHNIQUES", "DEFENSES", "TARGET_ENDPOINTS", "DEFENSE_DESCRIPTIONS", "Whitelist", "defenses_for",
+]
+
+# Which defenses the Evaluator and the Defender may choose from:
+# - per_attack: only the defenses meant for the attack type the Analyst chose (DEFENSES below).
+# - shared: all defenses for every attack type, in one fixed order, so the agents also have to
+#   judge which ones are relevant and cannot try them all within MAX_ITERATIONS.
+Whitelist = Literal["per_attack", "shared"]
 
 MITRE_TECHNIQUES: dict[AttackType, dict[str, str]] = {
     AttackType.SQL_INJECTION: {
@@ -67,5 +77,7 @@ DEFENSE_DESCRIPTIONS: dict[DefenseId, str] = {
 }
 
 
-def defenses_for(attack_type: AttackType) -> list[DefenseId]:
+def defenses_for(attack_type: AttackType, whitelist: Whitelist = "per_attack") -> list[DefenseId]:
+    if whitelist == "shared":
+        return list(DefenseId)
     return DEFENSES[attack_type]

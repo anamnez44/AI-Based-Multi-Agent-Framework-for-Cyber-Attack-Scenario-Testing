@@ -13,7 +13,7 @@ from ..agents.analyst import AnalystAgent
 from ..agents.defender import DefenderAgent
 from ..agents.evaluator import EvaluatorAgent
 from ..agents.executor import ExecutorAgent
-from ..catalog import defenses_for
+from ..catalog import Whitelist, defenses_for
 from ..schemas import DefenseAction
 from ..target_control import TargetControl
 from .state import IterationRecord, LoopState, RunResult
@@ -26,10 +26,11 @@ class LoopDeps:
     evaluator: EvaluatorAgent
     defender: DefenderAgent
     control: TargetControl
+    whitelist: Whitelist = "per_attack"
 
 
-def _remaining(plan, applied: list[str]):
-    return [d for d in defenses_for(plan.attack_type) if d.value not in applied]
+def _remaining(plan, applied: list[str], whitelist: Whitelist):
+    return [d for d in defenses_for(plan.attack_type, whitelist) if d.value not in applied]
 
 
 def build_loop(deps: LoopDeps):
@@ -50,7 +51,8 @@ def build_loop(deps: LoopDeps):
 
     def defender_node(state: LoopState) -> dict:
         history = state["history"]
-        decision, _ = deps.defender.decide(history[-1].evaluation, _remaining(state["plan"], state["applied_defenses"]))
+        remaining = _remaining(state["plan"], state["applied_defenses"], deps.whitelist)
+        decision, _ = deps.defender.decide(history[-1].evaluation, remaining)
         applied = state["applied_defenses"] + [decision.defense_id.value]
         active = deps.control.set_active(applied)
         action = DefenseAction(
@@ -69,7 +71,7 @@ def build_loop(deps: LoopDeps):
             return "end"
         if len(state["applied_defenses"]) >= state["max_iterations"]:
             return "end"
-        if not _remaining(state["plan"], state["applied_defenses"]):
+        if not _remaining(state["plan"], state["applied_defenses"], deps.whitelist):
             return "end"
         return "defender"
 
@@ -111,6 +113,6 @@ def run_scenario(deps: LoopDeps, scenario: str, mode: str, max_iterations: int =
             "history": [],
         }
         final = graph.invoke(state, {"recursion_limit": 50})
-        return RunResult.from_state(final, _stop_reason(final))
+        return RunResult.from_state(final, _stop_reason(final), deps.whitelist)
     finally:
         deps.control.reset()
