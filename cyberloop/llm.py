@@ -25,6 +25,8 @@ def create_chat_model(settings: Settings) -> BaseChatModel:
             seed=settings.llm_seed,
             num_ctx=settings.llm_num_ctx,
             keep_alive=settings.llm_keep_alive,
+            num_predict=settings.llm_num_predict,
+            client_kwargs={"timeout": settings.llm_timeout_s},
             reasoning=False,
         )
     if settings.llm_provider == "openai":
@@ -59,6 +61,11 @@ class LLMOutputError(RuntimeError):
     """The model did not produce a valid structured answer within the retry budget."""
 
 
+def _cut_off(raw: BaseMessage) -> bool:
+    """Whether Ollama stopped the answer at num_predict instead of the model finishing it."""
+    return getattr(raw, "response_metadata", {}).get("done_reason") == "length"
+
+
 def invoke_structured(
     llm: BaseChatModel,
     schema: type[T],
@@ -80,6 +87,9 @@ def invoke_structured(
         output_tokens += usage.get("output_tokens", 0)
 
         parsed, error = result["parsed"], result["parsing_error"]
+        if _cut_off(result["raw"]):
+            # LangChain repairs broken-off JSON, so a cut-off answer could otherwise pass as valid.
+            error = ValueError("the answer was cut off at the output token limit")
         if error is None and validate is not None:
             try:
                 validate(parsed)

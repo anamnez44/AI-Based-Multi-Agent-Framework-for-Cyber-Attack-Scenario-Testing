@@ -16,9 +16,10 @@ class FakeStructuredLLM:
         return self.results.pop(0)
 
 
-def structured_result(parsed=None, error=None, input_tokens=10, output_tokens=5):
+def structured_result(parsed=None, error=None, input_tokens=10, output_tokens=5, done_reason="stop"):
     raw = AIMessage(
         content="",
+        response_metadata={"done_reason": done_reason},
         usage_metadata={
             "input_tokens": input_tokens,
             "output_tokens": output_tokens,

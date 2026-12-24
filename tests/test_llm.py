@@ -41,6 +41,24 @@ def test_failed_validation_triggers_retry():
     assert "value must be positive" in llm.calls[1][-1].content
 
 
+def test_cut_off_answer_is_invalid_even_if_it_parses():
+    llm = FakeStructuredLLM(
+        structured_result(Answer(value=1), done_reason="length"),
+        structured_result(Answer(value=2)),
+    )
+    answer, stats = invoke_structured(llm, Answer, [])
+    assert answer.value == 2
+    assert stats.attempts == 2
+    assert "cut off" in llm.calls[1][-1].content
+
+
+def test_only_cut_off_answers_fail_the_call():
+    llm = FakeStructuredLLM(*[structured_result(Answer(value=1), done_reason="length") for _ in range(3)])
+    with pytest.raises(LLMOutputError, match="cut off"):
+        invoke_structured(llm, Answer, [], max_retries=2)
+    assert len(llm.calls) == 3
+
+
 def test_gives_up_after_retry_budget():
     llm = FakeStructuredLLM(*[structured_result(error=ValueError("bad json")) for _ in range(3)])
     with pytest.raises(LLMOutputError):
@@ -57,3 +75,12 @@ def test_ollama_model_is_configured_from_settings():
     assert model.temperature == 0.0
     assert model.keep_alive == "30m"
     assert model.reasoning is False
+    assert model.num_predict == 1024
+    assert model.client_kwargs == {"timeout": 300}
+
+
+def test_output_limit_and_timeout_come_from_settings():
+    settings = Settings(_env_file=None, llm_num_predict=256, llm_timeout_s=20)
+    model = create_chat_model(settings)
+    assert model.num_predict == 256
+    assert model._client._client.timeout.read == 20
