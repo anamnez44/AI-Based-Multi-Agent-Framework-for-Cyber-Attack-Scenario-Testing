@@ -71,3 +71,15 @@ def test_misclassified_run_is_not_counted_as_protected(tmp_path):
     row = next(s for s in TestClient(create_api(db_path)).get("/stats").json())
     assert row["misclassified"] == 1
     assert row["protected_rate"] == 0.0
+
+
+def test_api_stats_do_not_mix_whitelists(tmp_path):
+    db_path = str(tmp_path / "h.db")
+    conn = storage.connect(db_path)
+    shared = make_result("closed_loop", blocked=False).model_copy(update={"whitelist": "shared"})
+    storage.save_run(conn, make_result("closed_loop", blocked=True), "ollama", "m", 1.0)
+    storage.save_run(conn, shared, "ollama", "m", 1.0)
+    conn.close()
+    stats = TestClient(create_api(db_path)).get("/stats").json()
+    rates = {s["whitelist"]: s["protected_rate"] for s in stats}
+    assert rates == {"per_attack": 1.0, "shared": 0.0}

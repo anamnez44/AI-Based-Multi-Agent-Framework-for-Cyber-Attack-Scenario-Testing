@@ -24,8 +24,10 @@ with st.sidebar:
     models = st.multiselect("Model", sorted(df["model"].unique()), default=list(df["model"].unique()))
     scenarios = st.multiselect("Scenario", sorted(df["intended_attack_type"].dropna().unique()),
                                default=list(df["intended_attack_type"].dropna().unique()))
+    # Runs with different whitelists are different experiments, so they are never averaged together.
+    whitelist = st.radio("Defense whitelist", ["per_attack", "shared"])
 
-view = df[df["model"].isin(models) & df["intended_attack_type"].isin(scenarios)]
+view = df[df["model"].isin(models) & df["intended_attack_type"].isin(scenarios) & (df["whitelist"] == whitelist)]
 done = view[view["status"] == "completed"]
 
 c1, c2, c3, c4, c5 = st.columns(5)

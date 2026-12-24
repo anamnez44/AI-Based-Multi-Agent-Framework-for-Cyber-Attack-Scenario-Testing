@@ -8,14 +8,17 @@ Needs the target running (docker compose up -d --build) and the LLM provider rea
 
 Usage:
   python scripts/run_experiments.py --models qwen3.5:4b,qwen2.5:0.5b --repeats 3 --temperature 0.4
+  python scripts/run_experiments.py --whitelist shared --repeats 5   # all defenses for every attack type
 """
 
 import argparse
 import time
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
+from typing import get_args
 
 from cyberloop import storage
+from cyberloop.catalog import Whitelist
 from cyberloop.config import Settings
 from cyberloop.factory import build_deps, target_client
 from cyberloop.orchestrator import run_scenario
@@ -54,13 +57,18 @@ def main() -> None:
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--temperature", type=float, default=0.4, help="sampling temperature for repeats")
     parser.add_argument("--seed", type=int, help="base seed (default: LLM_SEED from .env)")
+    parser.add_argument("--whitelist", choices=get_args(Whitelist),
+                        help="defenses to choose from (default: DEFENSE_WHITELIST, per_attack)")
     args = parser.parse_args()
 
     settings = Settings()
+    if args.whitelist:
+        settings = settings.model_copy(update={"defense_whitelist": args.whitelist})
     models = args.models.split(",") if args.models else [settings.llm_model]
     base_seed = args.seed if args.seed is not None else settings.llm_seed
     batch = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")
     conn = storage.connect(settings.history_db)
+    print(f"batch {batch}, whitelist {settings.defense_whitelist}", flush=True)
     summary: dict[tuple, Counter] = defaultdict(Counter)
 
     for model in models:
@@ -85,6 +93,7 @@ def main() -> None:
                             storage.save_failed_run(
                                 conn, scenario_text, scenario_name, mode, run_settings.llm_provider,
                                 model, duration, str(exc), batch, seed, args.temperature,
+                                run_settings.defense_whitelist,
                             )
                             summary[(model, scenario_name, mode)]["failed"] += 1
                             print(f"{model:20} {scenario_name:14} {mode:12} seed={seed} FAILED: {exc}")

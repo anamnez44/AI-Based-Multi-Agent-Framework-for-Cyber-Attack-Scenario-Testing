@@ -1,3 +1,6 @@
+import csv
+import sqlite3
+
 from cyberloop import storage
 from cyberloop.orchestrator import IterationRecord, RunResult
 from cyberloop.schemas import (
@@ -118,3 +121,35 @@ def test_export_csv_writes_rows(tmp_path):
     assert lines[0].startswith("id,created_at,batch")
     assert len(lines) == 3  # header + 2 rows
     assert "protected_effective" in lines[0]
+
+
+def test_whitelist_is_stored_and_exported_as_the_last_column(tmp_path):
+    conn = storage.connect(str(tmp_path / "h.db"))
+    shared = make_result("closed_loop", blocked=True).model_copy(update={"whitelist": "shared"})
+    storage.save_run(conn, make_result("closed_loop", blocked=True), "ollama", "m", 1.0, "b1")
+    storage.save_run(conn, shared, "ollama", "m", 1.0, "b1")
+    storage.save_failed_run(
+        conn, "s", "ddos", "closed_loop", "ollama", "m", 1.0, "boom", "b1", whitelist="shared"
+    )
+    out = tmp_path / "out.csv"
+    storage.export_csv(conn, str(out), batch="b1")
+    with open(out, newline="", encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle))
+    assert [r["whitelist"] for r in rows] == ["shared", "shared", "per_attack"]
+    assert list(rows[0])[-2:] == ["error", "whitelist"]
+
+
+def test_old_database_is_migrated_to_per_attack(tmp_path):
+    path = str(tmp_path / "old.db")
+    old = sqlite3.connect(path)
+    old.execute(storage.SCHEMA.replace(",\n    whitelist TEXT NOT NULL DEFAULT 'per_attack'", ""))
+    assert "whitelist" not in {row[1] for row in old.execute("PRAGMA table_info(runs)")}
+    old.execute(
+        "INSERT INTO runs (created_at, provider, model, scenario, attack_type, target_endpoint, mode, "
+        "blocked, stop_reason, iterations, defenses_applied, initial_success_rate, final_success_rate, "
+        "duration_s, records_json) VALUES ('t', 'p', 'm', 's', 'ddos', '/', 'closed_loop', 1, 'done', 2, "
+        "'[]', 1, 0, 1, '[]')"
+    )
+    old.commit()
+    old.close()
+    assert storage.list_runs(storage.connect(path))[0]["whitelist"] == "per_attack"

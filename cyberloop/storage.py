@@ -11,6 +11,7 @@ import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .catalog import Whitelist
 from .orchestrator import RunResult
 
 SCHEMA = """
@@ -36,7 +37,8 @@ CREATE TABLE IF NOT EXISTS runs (
     initial_success_rate REAL NOT NULL,
     final_success_rate REAL NOT NULL,
     duration_s REAL NOT NULL,
-    records_json TEXT NOT NULL
+    records_json TEXT NOT NULL,
+    whitelist TEXT NOT NULL DEFAULT 'per_attack'
 )
 """
 
@@ -44,13 +46,13 @@ _COLUMNS = (
     "created_at", "batch", "provider", "model", "seed", "temperature", "scenario",
     "intended_attack_type", "attack_type", "target_endpoint", "mode", "status", "error",
     "blocked", "stop_reason", "iterations", "defenses_applied", "initial_success_rate",
-    "final_success_rate", "duration_s", "records_json",
+    "final_success_rate", "duration_s", "records_json", "whitelist",
 )
 
 _SUMMARY_COLUMNS = (
     "id, created_at, batch, provider, model, seed, temperature, scenario, intended_attack_type, "
     "attack_type, target_endpoint, mode, status, error, blocked, stop_reason, iterations, "
-    "defenses_applied, initial_success_rate, final_success_rate, duration_s"
+    "defenses_applied, initial_success_rate, final_success_rate, duration_s, whitelist"
 )
 
 _MIGRATIONS = {
@@ -59,13 +61,16 @@ _MIGRATIONS = {
     "seed": "ALTER TABLE runs ADD COLUMN seed INTEGER",
     "temperature": "ALTER TABLE runs ADD COLUMN temperature REAL",
     "intended_attack_type": "ALTER TABLE runs ADD COLUMN intended_attack_type TEXT",
+    # Every run stored before this column existed used the per-attack whitelist.
+    "whitelist": "ALTER TABLE runs ADD COLUMN whitelist TEXT NOT NULL DEFAULT 'per_attack'",
 }
 
+# New fields go last, so readers of the earlier exports keep working.
 _CSV_FIELDS = (
     "id", "created_at", "batch", "provider", "model", "seed", "temperature", "intended_attack_type",
     "attack_type", "mode", "status", "misclassified", "protected_effective", "blocked",
     "stop_reason", "iterations", "defenses_applied", "initial_success_rate", "final_success_rate",
-    "duration_s", "error",
+    "duration_s", "error", "whitelist",
 )
 
 
@@ -131,6 +136,7 @@ def save_run(
             "final_success_rate": result.final_success_rate,
             "duration_s": duration_s,
             "records_json": json.dumps([r.model_dump(mode="json") for r in result.records]),
+            "whitelist": result.whitelist,
         },
     )
 
@@ -147,6 +153,7 @@ def save_failed_run(
     batch: str | None = None,
     seed: int | None = None,
     temperature: float | None = None,
+    whitelist: Whitelist = "per_attack",
 ) -> int:
     """Record a run that could not complete, so the experiment matrix can move on."""
     return _insert(
@@ -173,6 +180,7 @@ def save_failed_run(
             "final_success_rate": 0.0,
             "duration_s": duration_s,
             "records_json": json.dumps([]),
+            "whitelist": whitelist,
         },
     )
 
