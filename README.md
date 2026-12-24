@@ -59,6 +59,8 @@ Run the vulnerable target the agents attack:
 docker compose up -d --build        # target on http://localhost:8080
 python scripts/run_scenario.py      # run the loop, closed-loop vs single-pass
 python scripts/run_experiments.py   # run the matrix into the history database
+python scripts/run_experiments.py --whitelist shared --repeats 5  # second experiment: all 9 defenses for every attack type
+                                    # both use LLM_MODEL from .env; pass --models a,b,... for several models
 python scripts/export_results.py    # export the history to results/history.csv
 python scripts/summarize_batch.py --batch <id>  # Markdown summary of a batch exported with --batch
 uvicorn api.app:app                 # REST API on http://localhost:8000
@@ -96,10 +98,14 @@ target/              vulnerable web app under test (Flask + Docker)
 api/                 FastAPI REST API over the run history
 ui/                  Streamlit dashboard
 scripts/
-  benchmark_llm.py   latency and accuracy of the configured model on the Analyst task
-  run_scenario.py    runs a scenario through the loop (closed-loop and single-pass)
-  run_experiments.py runs the scenario x mode x model matrix into the history
-  summarize_batch.py Markdown summary of one batch from its CSV export
+  benchmark_llm.py           latency and accuracy of the configured model on the Analyst task
+  run_scenario.py            runs a scenario through the loop (closed-loop and single-pass)
+  run_experiments.py         runs the scenario x mode x model matrix into the history
+  export_results.py          exports the run history, or one batch, to CSV
+  summarize_batch.py         Markdown summary of one batch from its CSV export
+  summarize_shared.py        summary of a shared-whitelist batch against the random choice
+  random_baseline.py         random choice among the defenses of each attack type (no LLM)
+  random_baseline_shared.py  random choice among all 9 defenses (no LLM)
 tests/
 docker-compose.yml   runs the target in a container on http://localhost:8080
 ```
@@ -123,8 +129,12 @@ vulnerability. So the closed loop pays off exactly when the first chosen defense
 it re-tests, sees the attack still works, and escalates until the target is protected, whereas a
 single pass stops after one defense and may stay exploitable. For textbook SQL injection a capable
 model picks the root fix first, so both modes protect the target in one step; the measurable gap is
-expected to grow with weaker models and with attack types that need layered defenses. The closed
-loop also always *verifies* the final state instead of assuming the defense worked.
+expected to grow with attack types that need layered defenses. It does not simply grow as the model
+gets weaker, because the loop helps only if the model finds a suitable defense in a later step. In
+the second experiment (see Results) the gap was widest for `qwen3.5:0.8b`, protected in 1/20
+single-pass and 13/20 closed-loop runs, while the weakest model, `qwen2.5:0.5b`, had no gap at all:
+0/20 and 0/20. The closed loop also always *verifies* the final state instead of assuming the
+defense worked.
 
 The other three scenarios repeat the same unequal-defense design. In credential guessing `login_delay`
 only slows an attacker while `account_lockout` and `rate_limiting` stop the campaign. In the DDoS
