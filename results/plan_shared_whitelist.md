@@ -45,3 +45,21 @@ For each metric, over all four models together, the exact probability that a ran
 ## Rules for the run
 
 The batch is run once. Failed runs stay in the results. Only if the process itself breaks off is the whole matrix repeated as a new batch, and the summary says so.
+
+## Deviations
+
+Added on 2026-12-24, after batch 20261224T195940 was stopped and before the new batch was started. The text above is unchanged.
+
+**What happened.** The first launch, batch 20261224T195940, was stopped by hand. `qwen2.5:0.5b` sometimes fell into a loop and repeated the same phrase until Ollama cut the answer at 40,960 tokens (10 × `num_ctx`), 3–4 minutes per answer. This happened 5 times in 2 runs: DDoS, single-pass, seed 46 (183 s) and phishing, closed-loop, seed 44 (794 s). In the first of them LangChain repaired the broken-off JSON, so a cut-off answer was accepted as valid.
+
+**What was changed.**
+
+- An answer is limited to 1,024 tokens (`LLM_NUM_PREDICT`). In the Ollama logs and the run history the longest normal answers have 577 tokens (`qwen2.5:0.5b`), 698 (`qwen3.5:0.8b`), about 606 (`qwen3.5:2b-q4_K_M`) and 213 (`qwen3.5:4b`); medians are 96–150.
+- A cut-off answer is always invalid and goes through the usual retries, also when its JSON could be repaired. The reason given in the existing retry message is then "the answer was cut off at the output token limit".
+- A request fails if Ollama sends no data for 300 seconds (`LLM_TIMEOUT_S`). At 18 tokens/s `qwen3.5:4b` needs about 57 seconds for 1,024 tokens. A run that hits the timeout counts as failed.
+
+The hypothesis, metrics, decision rule, models, scenarios, seeds, temperature, prompts and the analysis script are unchanged. The limits are the same for all models.
+
+**What was already visible.** The decision to stop was made while the matrix was stuck on the second of these runs (from 21:06:47 local time), when the batch held 37 runs, all of `qwen2.5:0.5b`. That run then ended by itself, and before the process was stopped at 21:22:57 the batch also recorded 12 runs of `qwen3.5:0.8b` (SQL injection in both modes, 2 single-pass runs of credential guessing). So 52 runs were visible before the new launch: all 40 of `qwen2.5:0.5b` and 12 of 40 of `qwen3.5:0.8b`. No results of `qwen3.5:2b-q4_K_M` and `qwen3.5:4b` existed.
+
+**What follows.** The whole matrix of 160 runs is started again as a new batch. The interrupted batch stays in the history database, is not used in the conclusions and is mentioned in the summary.
