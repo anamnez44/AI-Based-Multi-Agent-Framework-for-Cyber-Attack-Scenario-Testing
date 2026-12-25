@@ -18,6 +18,7 @@ if not runs:
     st.stop()
 
 df = pd.DataFrame(runs)
+df["batch"] = df["batch"].fillna("no batch")  # runs started through the API
 
 with st.sidebar:
     st.header("Filters")
@@ -26,23 +27,34 @@ with st.sidebar:
                                default=list(df["intended_attack_type"].dropna().unique()))
     # Runs with different whitelists are different experiments, so they are never averaged together.
     whitelist = st.radio("Defense whitelist", ["per_attack", "shared"])
+    # The same goes for batches: one at a time, newest first (the runs are ordered from the newest).
+    batches = df.loc[df["whitelist"] == whitelist, "batch"].unique()
+    batch = st.selectbox("Batch", sorted(batches, key=lambda name: name == "no batch"))
 
-view = df[df["model"].isin(models) & df["intended_attack_type"].isin(scenarios) & (df["whitelist"] == whitelist)]
-done = view[view["status"] == "completed"]
+view = df[df["model"].isin(models) & df["intended_attack_type"].isin(scenarios)
+          & (df["whitelist"] == whitelist) & (df["batch"] == batch)]
+completed = view["status"] == "completed"
 
 c1, c2, c3, c4, c5 = st.columns(5)
 c1.metric("Runs", len(view))
-c2.metric("Completed", len(done))
-c3.metric("Failed", int((view["status"] != "completed").sum()))
-c4.metric("Misclassified", int(done["misclassified"].sum()) if len(done) else 0)
-c5.metric("Protected", f"{done['protected_effective'].mean():.0%}" if len(done) else "-")
+c2.metric("Completed", int(completed.sum()))
+c3.metric("Failed", int((~completed).sum()))
+c4.metric("Misclassified", int(view["misclassified"].sum()))
+c5.metric("Protected", f"{view['protected_effective'].mean():.0%}" if len(view) else "-")
 
-st.subheader("Single-pass vs closed-loop (misclassified does not count as protected)")
-if len(done):
+st.subheader("Single-pass vs closed-loop (misclassified and failed runs do not count as protected)")
+if len(view):
+    # A failed run is stored with zeros instead of measurements, so the averages leave it out.
     comparison = (
-        done.groupby(["model", "intended_attack_type", "mode"])
+        view.assign(
+            failed=~completed,
+            iterations=view["iterations"].where(completed),
+            final_success_rate=view["final_success_rate"].where(completed),
+        )
+        .groupby(["model", "intended_attack_type", "mode"])
         .agg(
             runs=("id", "count"),
+            failed=("failed", "sum"),
             protected_rate=("protected_effective", "mean"),
             misclassified=("misclassified", "sum"),
             avg_iterations=("iterations", "mean"),
