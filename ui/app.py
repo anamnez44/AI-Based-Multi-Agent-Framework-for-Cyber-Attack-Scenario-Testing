@@ -58,7 +58,7 @@ if len(done):
         index="case", columns="mode", values="protected_rate"
     ).fillna(0)
     st.subheader("Protected rate by mode")
-    st.bar_chart(protected)
+    st.bar_chart(protected, stack=False)
 
 st.subheader("Recent runs")
 st.dataframe(
