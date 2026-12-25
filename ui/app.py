@@ -105,8 +105,10 @@ with left.container(border=True):
         .agg(Protected="mean", Runs="count")
         .reset_index()
     )
+    # Two-line labels, so that all model names also fit in a narrow window.
+    model_axis = alt.Axis(labelAngle=0, labelOverlap=False, labelExpr="split(datum.label, ':')", **AXIS)
     base = alt.Chart(by_model).encode(
-        x=alt.X("Model:N", sort=model_order, axis=alt.Axis(labelAngle=0, **AXIS)),
+        x=alt.X("Model:N", sort=model_order, axis=model_axis),
         xOffset=alt.XOffset("Mode:N", sort=list(MODES.values())),
         y=alt.Y("Protected:Q", scale=alt.Scale(domain=[0, 1.08]), axis=None),
         tooltip=["Model", "Mode", alt.Tooltip("Protected:Q", format=".0%"), "Runs"],
